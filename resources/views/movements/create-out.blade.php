@@ -1,0 +1,74 @@
+@extends('layouts.app')
+
+@section('title', 'Nova Saída')
+
+@section('content')
+<div style="background: #0D1117; min-height: 100vh; max-width: 560px; padding: 20px 24px;">
+
+    <div style="margin-bottom: 20px;">
+        <h2 style="font-size: 22px; font-weight: 700; color: #F0F6FC; margin: 0;">Nova Saída (Consumo)</h2>
+        <p style="font-size: 13px; color: #8B949E; margin: 2px 0 0 0;">Registre a retirada de material</p>
+    </div>
+
+    @if($errors->any())
+    <div style="background: #7F1D1D; color: #FCA5A5; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;">
+        @foreach($errors->all() as $error)
+        <p style="margin: 0;">{{ $error }}</p>
+        @endforeach
+    </div>
+    @endif
+
+    <form action="{{ route('movements.store') }}" method="POST" onsubmit="var btn = this.querySelector('button[type=submit]'); btn.disabled = true; btn.innerHTML = '⏳ Salvando...';" style="background: #1A1F2E; border-radius: 12px; border: 1px solid #2D3548; padding: 24px;">
+        @csrf
+        <input type="hidden" name="type" value="out">
+
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 12px; font-weight: 600; color: #8B949E; margin-bottom: 4px;">Produto *</label>
+            <select name="product_id" required
+                style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;">
+                <option value="">Selecione...</option>
+                @foreach($products as $product)
+                <option value="{{ $product->id }}">{{ $product->name }} ({{ $product->current_stock }} {{ $product->unit }})</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 12px; font-weight: 600; color: #8B949E; margin-bottom: 4px;">Data *</label>
+            <input type="date" name="date" value="{{ date('Y-m-d') }}" required
+                style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;">
+        </div>
+
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 12px; font-weight: 600; color: #8B949E; margin-bottom: 4px;">Tipo de Saída *</label>
+            <select name="subtype" required
+                style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;">
+                <option value="">Selecione...</option>
+                <option value="installation">Instalação no cliente</option>
+                <option value="repair">Reparo em cliente</option>
+                <option value="loss">Perda de item</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 12px; font-weight: 600; color: #8B949E; margin-bottom: 4px;">Quantidade *</label>
+            <input type="number" name="quantity" min="1" required
+                style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;">
+        </div>
+
+        <div style="margin-bottom: 24px;">
+            <label style="display: block; font-size: 12px; font-weight: 600; color: #8B949E; margin-bottom: 4px;">Observação</label>
+            <textarea name="note" rows="3" placeholder="Cliente, ordem de serviço, etc."
+                style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn-danger">Registrar Saída</button>
+            <a href="{{ route('movements.index') }}"
+                style="background-color: #374151; color: #D1D5DB; padding: 10px 24px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 500;">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+@endsection

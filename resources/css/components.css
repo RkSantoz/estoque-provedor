@@ -1,0 +1,135 @@
+/* ========== DESIGN TOKENS ========== */
+:root {
+    --color-bg: #0D1117;
+    --color-card: #1A1F2E;
+    --color-card-hover: #161B22;
+    --color-border: #2D3548;
+    --color-text: #F0F6FC;
+    --color-text-secondary: #9CA3AF;
+    --color-text-tertiary: #6B7280;
+    --color-primary: #58A6FF;
+    --color-success: #6EE7B7;
+    --color-danger: #FCA5A5;
+    --color-warning: #FDE68A;
+    --color-purple: #A78BFA;
+    --color-bg-success: #064E3B;
+    --color-bg-danger: #7F1D1D;
+    --color-bg-warning: #78350F;
+    --color-bg-info: #1E3A5F;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-full: 20px;
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 20px;
+    --spacing-2xl: 24px;
+    --font-xs: 10px;
+    --font-sm: 11px;
+    --font-base: 13px;
+    --font-lg: 16px;
+    --font-xl: 18px;
+    --font-2xl: 22px;
+    --font-3xl: 24px;
+}
+
+/* ========== TABELA RESPONSIVA (MOBILE) ========== */
+@media (max-width: 768px) {
+
+    .table-responsive table,
+    .table-responsive thead,
+    .table-responsive tbody,
+    .table-responsive th,
+    .table-responsive td,
+    .table-responsive tr {
+        display: block;
+    }
+
+    .table-responsive thead {
+        display: none;
+    }
+
+    .table-responsive td {
+        padding: 10px 16px;
+        border-bottom: 1px solid #21262D;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: right;
+        word-break: break-word;
+    }
+
+    .table-responsive td[data-label="Ações"] {
+        justify-content: center;
+    }
+
+    .table-responsive td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #8B949E;
+        text-transform: uppercase;
+        font-size: 10px;
+        text-align: left;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .topbar .btn-group {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .topbar .btn-group a {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    /* ========== ACESSIBILIDADE - FOCUS ========== */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+        outline: 2px solid #58A6FF !important;
+        outline-offset: 2px;
+    }
+}
+
+/* ========== BOTÕES (FORA DO MEDIA QUERY) ========== */
+.btn-primary {
+    background: var(--color-primary);
+    color: white;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-size: var(--font-base);
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.btn-success {
+    background: #238636;
+    color: white;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-size: var(--font-base);
+    font-weight: 600;
+    display: inline-block;
+}
+
+.btn-danger {
+    background: #DA3633;
+    color: white;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-size: var(--font-base);
+    font-weight: 600;
+    display: inline-block;
+}
