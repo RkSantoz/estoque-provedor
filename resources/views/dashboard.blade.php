@@ -3,28 +3,26 @@
 @section('title', 'Dashboard')
 
 @section('content')
-<div style="background: #0D1117; min-height: 100vh;">
+<div style="min-height: 100vh;">
 
     <!-- TOP BAR -->
-    <div style="background: #1A1F2E; border: 1px solid #2D3548; border-radius: 10px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; margin: 16px 20px 0 20px;">
+    <div class="top-bar" style="background: #1A1F2E; border: 1px solid #2D3548; border-radius: 10px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; margin: 16px 20px 0 20px; flex-wrap: wrap;">
         <div style="display: flex; align-items: center; gap: 16px;">
             <div style="width: 40px; height: 40px; background: #10B981; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white;">📊</div>
             <div>
                 <h2 style="font-size: 20px; font-weight: 800; color: #F9FAFB; margin: 0;">Dashboard</h2>
                 @php $mesAtual = request('month', now()->month); $mesesPt = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']; @endphp
-                <p style="font-size: 12px; color: #9CA3AF; margin: 0; font-weight: 500;">{{ $mesesPt[$mesAtual - 1] }} / {{ now()->year }}</p>
+                <p style="font-size: 12px; color: #9CA3AF; margin: 0;">{{ $mesesPt[$mesAtual - 1] }} / {{ now()->year }}</p>
             </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="filters-container" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <div style="background: #374151; border: 1px solid #4B5563; border-radius: 8px; padding: 4px; display: flex; align-items: center; gap: 2px;">
-                <select onchange="window.location.href='?month='+this.value"
-                    style="padding: 6px 10px; border: none; background: transparent; font-size: 12px; color: #F9FAFB; outline: none; cursor: pointer; font-weight: 500;">
+                <select onchange="window.location.href='?month='+this.value" style="padding: 6px 10px; border: none; background: transparent; font-size: 12px; color: #F9FAFB; outline: none; cursor: pointer; font-weight: 500;">
                     @foreach(['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'] as $i => $nome)
                     <option value="{{ $i + 1 }}" {{ request('month', now()->month) == $i + 1 ? 'selected' : '' }}>{{ $nome }}</option>
                     @endforeach
                 </select>
-                <select onchange="window.location.href='?year='+this.value+'&month='+{{ request('month', now()->month) }}"
-                    style="padding: 6px 10px; border: none; background: transparent; font-size: 12px; color: #9CA3AF; outline: none; cursor: pointer;">
+                <select onchange="window.location.href='?year='+this.value+'&month='+{{ request('month', now()->month) }}" style="padding: 6px 10px; border: none; background: transparent; font-size: 12px; color: #9CA3AF; outline: none; cursor: pointer;">
                     @for($y = now()->year - 2; $y <= now()->year + 1; $y++)
                         <option value="{{ $y }}" {{ request('year', now()->year) == $y ? 'selected' : '' }}>{{ $y }}</option>
                         @endfor
@@ -37,176 +35,169 @@
 
         @if(auth()->user()->role === 'admin')
 
-        <!-- ============ LINHA 1: CARDS FINANCEIROS ============ -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 14px;">
+        <!-- LINHA 1: RECEITA + LUCRO REAL + TICKET MÉDIO -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px;">
 
             <!-- RECEITA -->
-            <div style="background: #1F2937; border-radius: 12px; padding: 18px; border: 1px solid #374151; box-shadow: 0 1px 2px rgba(0,0,0,0.3); min-height: 110px;">
-                <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div class="glass-card" style="padding: 18px; cursor: pointer;" onclick="window.location.href='{{ route('revenues.index') }}'" data-tooltip="Clique para ver receitas">
+                <div style="display: flex; justify-content: space-between;">
                     <div>
-                        <p style="font-size: 10px; font-weight: 600; color: #10B981; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px 0;">💰 Receita</p>
-                        <p style="font-size: 26px; font-weight: 700; color: #F0F6FC; letter-spacing: -0.5px; margin: 0 0 4px 0;">R$ {{ number_format($receitaMes, 2, ',', '.') }}</p>
-                        <span style="font-size: 10px; color: #F0F6FC;">{{ $totalQtd ?? 0 }} entradas</span>
+                        <p style="font-size: 10px; font-weight: 600; color: #10B981;">💰 Receita</p>
+                        <p id="receitaValor" style="font-size: 26px; font-weight: 700;">R$ {{ number_format($receitaMes, 2, ',', '.') }}</p>
+                        <span style="font-size: 10px; color: #8B949E;">{{ $totalQtd ?? 0 }} entradas</span>
                         <div style="display: flex; align-items: center; gap: 4px; margin-top: 4px;">
                             @if($varReceita > 0)
-                            <span style="color: #6EE7B7; font-size: 11px; font-weight: 600;">▲ {{ $varReceita }}%</span>
+                            <span style="color: #6EE7B7; font-size: 11px;">▲ {{ $varReceita }}%</span>
                             @elseif($varReceita < 0)
-                                <span style="color: #FCA5A5; font-size: 11px; font-weight: 600;">▼ {{ abs($varReceita) }}%</span>
+                                <span style="color: #FCA5A5; font-size: 11px;">▼ {{ abs($varReceita) }}%</span>
                                 @else
                                 <span style="color: #8B949E; font-size: 11px;">= 0%</span>
                                 @endif
-                                <span style="color: #6B7280; font-size: 10px;">vs mês anterior</span>
+                                <span style="color: #6B7280; font-size: 9px;">vs mês anterior</span>
                         </div>
                     </div>
-                    <div style="width: 36px; height: 36px; background: #10B981; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px;">📈</div>
+                    <div class="icon-hover" style="width: 36px; height: 36px; background: #10B98120; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px;">📈</div>
                 </div>
             </div>
 
-            <!-- GASTOS -->
-            <div style="background: #1F2937; border-radius: 12px; padding: 18px; border: 1px solid #374151; box-shadow: 0 1px 2px rgba(0,0,0,0.3); min-height: 110px;">
-                <div style="display: flex; justify-content: space-between; align-items: start;">
+            <!-- LUCRO REAL -->
+            <div class="glass-card" style="padding: 18px; cursor: pointer;" onclick="window.location.href='{{ route('reports.index') }}'" data-tooltip="Clique para relatórios">
+                <div style="display: flex; justify-content: space-between;">
                     <div>
-                        <p style="font-size: 10px; font-weight: 600; color: #EF4444; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px 0;">📥 Gastos</p>
-                        <p style="font-size: 26px; font-weight: 700; color: #F0F6FC; letter-spacing: -0.5px; margin: 0 0 4px 0;">R$ {{ number_format($gastosMes, 2, ',', '.') }}</p>
-                        <span style="font-size: 10px; color: #F0F6FC;">Compras no mês</span>
+                        <p style="font-size: 10px; font-weight: 600; color: #10b981;">💎 Lucro Real</p>
+                        <p id="lucroRealValor" style="font-size: 26px; font-weight: 700;">R$ {{ number_format($lucroReal, 2, ',', '.') }}</p>
+                        <span style="font-size: 10px; color: {{ $lucroReal >= 0 ? '#10b981' : '#F87171' }};">{{ $margem }}% margem</span>
                         <div style="display: flex; align-items: center; gap: 4px; margin-top: 4px;">
-                            @if($varGastos > 0)
-                            <span style="color: #FCA5A5; font-size: 11px; font-weight: 600;">▲ {{ $varGastos }}%</span>
-                            @elseif($varGastos < 0)
-                                <span style="color: #6EE7B7; font-size: 11px; font-weight: 600;">▼ {{ abs($varGastos) }}%</span>
+                            @if($varLucroReal > 0)
+                            <span style="color: #6EE7B7; font-size: 11px;">▲ {{ $varLucroReal }}%</span>
+                            @elseif($varLucroReal < 0)
+                                <span style="color: #FCA5A5; font-size: 11px;">▼ {{ abs($varLucroReal) }}%</span>
                                 @else
                                 <span style="color: #8B949E; font-size: 11px;">= 0%</span>
                                 @endif
-                                <span style="color: #6B7280; font-size: 10px;">vs mês anterior</span>
+                                <span style="color: #6B7280; font-size: 9px;">vs mês anterior</span>
                         </div>
                     </div>
-                    <div style="width: 36px; height: 36px; background: #EF4444; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px;">📉</div>
+                    <div class="icon-hover" style="width: 36px; height: 36px; background: {{ $lucroReal >= 0 ? '#10B98120' : '#EF444420' }}; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px;">💎</div>
                 </div>
-            </div>
-
-            <!-- LUCRO -->
-            <div style="background: #1F2937; border-radius: 12px; padding: 18px; border: 1px solid #374151; box-shadow: 0 1px 2px rgba(0,0,0,0.3); min-height: 110px;">
-                <div style="display: flex; justify-content: space-between; align-items: start;">
-                    <div>
-                        <p style="font-size: 10px; font-weight: 600; color: #10b981; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px 0;">💎 Faturamento Líquido</p>
-                        <p style="font-size: 26px; font-weight: 700; color: #F0F6FC; letter-spacing: -0.5px; margin: 0 0 4px 0;">R$ {{ number_format($lucroMes, 2, ',', '.') }}</p>
-                        <span style="font-size: 10px; color: {{ $lucroMes >= 0 ? '#10b981' : '#F87171' }};">{{ $margem }}% margem</span>
-                        <div style="display: flex; align-items: center; gap: 4px; margin-top: 4px;">
-                            @if($varLucro > 0)
-                            <span style="color: #6EE7B7; font-size: 11px; font-weight: 600;">▲ {{ $varLucro }}%</span>
-                            @elseif($varLucro < 0)
-                                <span style="color: #FCA5A5; font-size: 11px; font-weight: 600;">▼ {{ abs($varLucro) }}%</span>
-                                @else
-                                <span style="color: #8B949E; font-size: 11px;">= 0%</span>
-                                @endif
-                                <span style="color: #6B7280; font-size: 10px;">vs mês anterior</span>
-                        </div>
-                    </div>
-                    <div style="width: 36px; height: 36px; background: {{ $lucroMes >= 0 ? '#10B981' : '#EF4444' }}; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px;">💎</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ============ LINHA 2: SAÍDAS + ESTOQUE + TICKET ============ -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px;">
-
-            <!-- SAÍDAS COM BARRA -->
-            <div style="background: #1F2937; border-radius: 10px; border: 1px solid #374151; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.3); min-height: 110px;">
-                <p style="font-size: 10px; font-weight: 600; color: #EF4444; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px 0;">📤 Saídas de Produtos</p>
-                <p style="font-size: 22px; font-weight: 800; color: #F9FAFB; margin: 0 0 10px 0;">R$ {{ number_format($saidasMes, 2, ',', '.') }} <span style="font-size: 11px; font-weight: 400; color: #6B7280;">total</span></p>
-                @if($saidasMes > 0)
-                <div style="height: 8px; background: #374151; border-radius: 4px; margin-bottom: 12px; display: flex; overflow: hidden;">
-                    @if($saidasInstalacao > 0)<div style="width: {{ round(($saidasInstalacao/$saidasMes)*100) }}%; height: 100%; background: #60A5FA;"></div>@endif
-                    @if($saidasReparo > 0)<div style="width: {{ round(($saidasReparo/$saidasMes)*100) }}%; height: 100%; background: #D1D5DB;"></div>@endif
-                    @if($saidasPerda > 0)<div style="width: {{ round(($saidasPerda/$saidasMes)*100) }}%; height: 100%; background: #EF4444;"></div>@endif
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 6px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center;"><span style="font-size: 11px; color: #F9FAFB;">🔧 Instalação</span><span style="font-size: 11px; color: #D1D5DB;">R$ {{ number_format($saidasInstalacao, 2, ',', '.') }}</span></div>
-                    <div style="height: 4px; background: #374151; border-radius: 2px; overflow: hidden;">
-                        <div style="width: {{ round(($saidasInstalacao/($saidasMes ?: 1))*100) }}%; height: 100%; background: #F9FAFB;"></div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;"><span style="font-size: 11px; color: #F9FAFB;">🔨 Reparo</span><span style="font-size: 11px; color: #D1D5DB;">R$ {{ number_format($saidasReparo, 2, ',', '.') }}</span></div>
-                    <div style="height: 4px; background: #374151; border-radius: 2px; overflow: hidden;">
-                        <div style="width: {{ round(($saidasReparo/($saidasMes ?: 1))*100) }}%; height: 100%; background: #F9FAFB;"></div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;"><span style="font-size: 11px; color: #F9FAFB;">🗑️ Perda</span><span style="font-size: 11px; color: #D1D5DB;">R$ {{ number_format($saidasPerda, 2, ',', '.') }}</span></div>
-                    <div style="height: 4px; background: #374151; border-radius: 2px; overflow: hidden;">
-                        <div style="width: {{ round(($saidasPerda/($saidasMes ?: 1))*100) }}%; height: 100%; background: #F9FAFB;"></div>
-                    </div>
-                </div>
-                @else
-                <p style="font-size: 11px; color: #6B7280; text-align: center;">Nenhuma saída este mês</p>
-                @endif
-            </div>
-
-            <!-- ESTOQUE BAIXO -->
-            <div style="background: #1F2937; border-radius: 12px; border: 1px solid #374151; padding: 16px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,0.3); min-height: 110px;">
-                <div style="width: 40px; height: 40px; background: {{ $produtosBaixo > 0 ? '#1F2937' : '#064E3B' }}; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 18px;">{{ $produtosBaixo > 0 ? '⚠️' : '✅' }}</div>
-                <p style="font-size: 10px; font-weight: 600; color: #FBBF24; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px 0;">Estoque Baixo</p>
-                <p style="font-size: 28px; font-weight: 800; color: {{ $produtosBaixo > 0 ? '#F9FAFB' : '#10B981' }}; margin: 4px 0;">{{ $produtosBaixo }}</p>
-                <span style="font-size: 10px; color: #6B7280;">itens críticos</span>
             </div>
 
             <!-- TICKET MÉDIO -->
-            <div style="background: #1F2937; border-radius: 12px; border: 1px solid #374151; padding: 16px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,0.3); min-height: 110px;">
-                <div style="width: 40px; height: 40px; background: #1F2937; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 18px;">🎫</div>
-                <p style="font-size: 10px; font-weight: 600; color: #60A5FA; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px 0;">Ticket Médio</p>
-                <p style="font-size: 28px; font-weight: 800; color: #F9FAFB; margin: 4px 0;">R$ {{ number_format($ticketMedio, 2, ',', '.') }}</p>
-                <span style="font-size: 10px; color: #6B7280;">por cliente</span>
+            <div class="glass-card" style="padding: 18px;" data-tooltip="Ticket médio por cliente atendido">
+                <div style="display: flex; justify-content: space-between;">
+                    <div>
+                        <p style="font-size: 10px; font-weight: 600; color: #60A5FA;">🎫 Ticket Médio</p>
+                        <p id="ticketValor" style="font-size: 26px; font-weight: 700;">R$ {{ number_format($ticketMedio, 2, ',', '.') }}</p>
+                        <span style="font-size: 10px; color: #8B949E;">por cliente</span>
+                    </div>
+                    <div class="icon-hover" style="width: 36px; height: 36px; background: #60A5FA20; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px;">🎫</div>
+                </div>
             </div>
         </div>
 
-        <!-- GRÁFICOS -->
-        <style>
-            @media (max-width: 768px) {
-                #graficos-grid {
-                    grid-template-columns: 1fr !important;
-                }
+        <!-- LINHA 2: CUSTOS TOTAIS + SAÍDAS DE MATERIAIS + DIAS DE ESTOQUE CRÍTICO -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px;">
 
-                #listas-grid {
-                    grid-template-columns: 1fr !important;
-                }
-            }
-        </style>
-
-        <div id="graficos-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
-            <div style="background: #1F2937; border-radius: 12px; border: 1px solid #374151; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.3);">
-                <h3 style="font-size: 12px; font-weight: 700; color: #F9FAFB; margin: 0 0 12px 0;">📊 Receitas vs Gastos</h3>
-                <div style="height: 240px; padding-bottom: 10px;"><canvas id="chartComparativo"></canvas></div>
+            <!-- CUSTOS TOTAIS -->
+            <div class="glass-card" style="padding: 16px;" data-tooltip="Materiais usados + despesas operacionais">
+                <p style="font-size: 10px; font-weight: 600; color: #EF4444;">📉 Custos Totais</p>
+                <p style="font-size: 22px; font-weight: 800;">R$ {{ number_format($materiaisUsados + $despesasMes, 2, ',', '.') }}</p>
+                <div class="mt-2 text-xs space-y-1">
+                    <div class="flex justify-between"><span>🛠️ Materiais usados</span><span>R$ {{ number_format($materiaisUsados, 2, ',', '.') }}</span></div>
+                    <div class="flex justify-between"><span>📄 Despesas</span><span>R$ {{ number_format($despesasMes, 2, ',', '.') }}</span></div>
+                </div>
+                <div class="mt-2 pt-1 border-t border-gray-700 flex justify-between text-xs font-semibold">
+                    <span>Total</span><span>R$ {{ number_format($materiaisUsados + $despesasMes, 2, ',', '.') }}</span>
+                </div>
             </div>
-            <div style="background: #1F2937; border-radius: 12px; border: 1px solid #374151; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.3);">
-                <h3 style="font-size: 12px; font-weight: 700; color: #F9FAFB; margin: 0 0 12px 0;">📅 Receitas por Dia</h3>
-                <div style="height: 240px; padding-bottom: 10px;"><canvas id="chartReceitasDia"></canvas></div>
+
+            <!-- SAÍDAS DE MATERIAIS (detalhado) -->
+            <div class="glass-card" style="padding: 16px;">
+                <p style="font-size: 10px; font-weight: 600; color: #F59E0B;">🔧 Saídas de Materiais</p>
+                <div class="mt-2 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs">📐 Instalação</span>
+                        <span class="text-sm font-semibold text-white">R$ {{ number_format($saidasInstalacao, 2, ',', '.') }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs">🔨 Reparo</span>
+                        <span class="text-sm font-semibold text-white">R$ {{ number_format($saidasReparo, 2, ',', '.') }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs">🗑️ Perda</span>
+                        <span class="text-sm font-semibold text-white">R$ {{ number_format($saidasPerda, 2, ',', '.') }}</span>
+                    </div>
+                </div>
+                <div class="mt-2 pt-1 border-t border-gray-700 flex justify-between text-xs font-bold">
+                    <span>Total</span>
+                    <span>R$ {{ number_format($saidasMes, 2, ',', '.') }}</span>
+                </div>
+            </div>
+
+            <!-- CARD: EQUIPAMENTOS NÃO DEVOLVIDOS -->
+            <div class="glass-card" style="padding: 16px; text-align: center;">
+                <p style="font-size: 10px; font-weight: 600; color: #F472B6;">📡 Equipamentos com Clientes</p>
+                <p style="font-size: 28px; font-weight: 800; margin: 8px 0;">{{ $totalClientesPendentes }}</p>
+                <span style="font-size: 10px; color: #6B7280;">clientes pendentes</span>
+                <div class="mt-2 text-xs text-gray-400">
+                    {{ $totalEquipamentosPendentes }} equipamentos não devolvidos
+                </div>
             </div>
         </div>
 
-        <!-- TOP 5 + ALERTAS -->
-        <div id="listas-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-            <div style="background: #1F2937; border-radius: 12px; border: 1px solid #374151; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.3);">
-                <h3 style="font-size: 12px; font-weight: 700; color: #F9FAFB; margin: 0 0 12px 0;">🏆 Top 5 Produtos</h3>
+        <!-- LINHA 3: EVOLUÇÃO DO LUCRO (60%) + TOP 5 (20%) + ALERTAS (20%) -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+
+            <!-- GRÁFICO DE EVOLUÇÃO DO LUCRO -->
+            <div class="glass-card" style="padding: 16px; overflow: hidden;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <p style="font-size: 12px; font-weight: 600; color: #F9FAFB;">📈 Evolução do Lucro Real (últimos 6 meses)</p>
+                </div>
+                <div style="height: 140px; width: 100%;">
+                    <canvas id="chartEvolucaoLucro" style="width:100%; height:140px;"></canvas>
+                </div>
+            </div>
+
+            <!-- TOP 5 PRODUTOS -->
+            <div class="glass-card" style="padding: 16px; display: flex; flex-direction: column;">
+                <p class="text-xs font-bold text-gray-300 mb-2">🏆 Top 5 Produtos</p>
                 @php $top5 = \App\Models\StockMovement::where('type','out')->selectRaw('product_id, SUM(quantity) as total')->groupBy('product_id')->orderByDesc('total')->take(5)->with('product')->get(); @endphp
-                @forelse($top5 as $k => $item)
-                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #374151;">
-                    <span style="font-size: 12px; color: #D1D5DB;">#{{ $k+1 }} {{ $item->product->name ?? '-' }}</span>
-                    <span style="font-size: 12px; font-weight: 700; color: #F9FAFB;">{{ $item->total }}</span>
+                <div class="space-y-1 flex-grow">
+                    @forelse($top5 as $k => $item)
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-300 truncate">#{{ $k+1 }} {{ $item->product->name ?? '-' }}</span>
+                        <span class="text-white font-semibold">{{ $item->total }} un</span>
+                    </div>
+                    @empty
+                    <p class="text-xs text-gray-500">Nenhuma saída.</p>
+                    @endforelse
                 </div>
-                @empty
-                <p style="font-size: 12px; color: #6B7280;">Nenhuma saída.</p>
-                @endforelse
             </div>
-            <div style="background: #1F2937; border-radius: 12px; border: 1px solid #374151; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.3);">
-                <h3 style="font-size: 12px; font-weight: 700; color: #F9FAFB; margin: 0 0 12px 0;">⚠️ Alertas</h3>
+
+            <!-- ALERTAS DE ESTOQUE -->
+            <div class="glass-card" style="padding: 16px; display: flex; flex-direction: column;">
+                <p class="text-xs font-bold text-gray-300 mb-2">⚠️ Alertas de Estoque</p>
                 @if($alertas && $alertas->count() > 0)
-                @foreach($alertas->take(6) as $p)
-                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #374151;">
-                    <span style="font-size: 12px; color: #D1D5DB;">{{ $p->name }}</span>
-                    <span style="padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; {{ $p->current_stock == 0 ? 'background: #7F1D1D; color: #FCA5A5;' : 'background: #78350F; color: #FDE68A;' }}">{{ $p->current_stock }} {{ $p->unit }}</span>
+                <div class="space-y-1 overflow-y-auto max-h-32">
+                    @foreach($alertas->take(5) as $p)
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-300">{{ $p->name }}</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $p->current_stock == 0 ? 'bg-red-900 text-red-200' : 'bg-yellow-900 text-yellow-200' }}">{{ $p->current_stock }} {{ $p->unit }}</span>
+                    </div>
+                    @endforeach
                 </div>
-                @endforeach
                 @else
-                <p style="font-size: 12px; color: #10B981;">✅ Tudo em ordem</p>
+                <p class="text-sm text-green-500">✅ Tudo OK</p>
                 @endif
             </div>
+        </div>
+
+        <!-- LINHA 4: AÇÕES RÁPIDAS -->
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px;">
+            <a href="{{ route('revenues.create') }}" class="glass-card" style="padding: 10px 20px; text-decoration: none; font-size: 13px; font-weight: 500;">➕ Nova Receita</a>
+            <a href="{{ route('expenses.create') }}" class="glass-card" style="padding: 10px 20px; text-decoration: none; font-size: 13px; font-weight: 500;">📄 Nova Despesa</a>
+            <a href="{{ route('movements.create-in') }}" class="glass-card" style="padding: 10px 20px; text-decoration: none; font-size: 13px; font-weight: 500;">📦 Nova Entrada</a>
+            <a href="{{ route('movements.create-out') }}" class="glass-card" style="padding: 10px 20px; text-decoration: none; font-size: 13px; font-weight: 500;">🛠️ Nova Saída</a>
         </div>
 
         @endif
@@ -214,49 +205,102 @@
 </div>
 
 @if(auth()->user()->role === 'admin')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-    var labels1 = @json(array_keys($gastosMensais));
-    var dataR = @json(array_values($receitasMensais));
-    var dataG = @json(array_values($gastosMensais));
-    var labels2 = @json($labelsDias);
-    var dataD = @json($receitasPorDia);
+    // Dados para o mini gráfico
+    var mesesLabels = @json($mesesEvolucaoLucro ?? []);
+    var valoresLucro = @json($valoresEvolucaoLucro ?? []);
 
-    new Chart(document.getElementById('chartComparativo'), {
-        type: 'bar',
-        data: {
-            labels: labels1,
-            datasets: [{
-                    label: 'Receitas',
-                    data: dataR,
-                    backgroundColor: '#10B981'
+    const canvas = document.getElementById('chartEvolucaoLucro');
+    if (canvas && mesesLabels.length) {
+        new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: mesesLabels,
+                datasets: [{
+                    label: 'Lucro Real (R$)',
+                    data: valoresLucro,
+                    borderColor: '#10B981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#58A6FF',
+                    pointBorderColor: '#ffffff',
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => 'R$ ' + ctx.raw.toLocaleString('pt-BR')
+                        }
+                    }
                 },
-                {
-                    label: 'Gastos',
-                    data: dataG,
-                    backgroundColor: '#EF4444'
+                scales: {
+                    y: {
+                        grid: {
+                            color: '#2D3548'
+                        },
+                        ticks: {
+                            color: '#8B949E',
+                            callback: (v) => 'R$ ' + v.toLocaleString('pt-BR')
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#8B949E'
+                        }
+                    }
                 }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false
-        }
-    });
+            }
+        });
+    } else {
+        console.warn('Canvas não encontrado ou mesesLabels vazio');
+    }
 
-    new Chart(document.getElementById('chartReceitasDia'), {
-        type: 'bar',
-        data: {
-            labels: labels2,
-            datasets: [{
-                label: 'Receitas',
-                data: dataD,
-                backgroundColor: '#60A5FA'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false
-        }
+    // Animação dos números (corrigida)
+    function animateNumber(elementId, target, prefix = 'R$ ', suffix = '') {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        let current = 0;
+        const steps = 60;
+        const increment = target / steps;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                clearInterval(timer);
+                current = target;
+            }
+            element.innerText = prefix + current.toFixed(2).replace('.', ',') + suffix;
+        }, 25);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        animateNumber('receitaValor', {
+            {
+                $receitaMes
+            }
+        });
+        animateNumber('lucroRealValor', {
+            {
+                $lucroReal
+            }
+        });
+        animateNumber('ticketValor', {
+            {
+                $ticketMedio
+            }
+        });
     });
 </script>
 @endif

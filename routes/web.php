@@ -19,6 +19,16 @@ Route::post('/2fa', [App\Http\Controllers\TwoFactorController::class, 'verify'])
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('products', ProductController::class);
+    Route::middleware(['auth', 'role:admin'])->resource('expenses', App\Http\Controllers\ExpenseController::class);
+    Route::middleware(['auth', 'role:admin'])->prefix('equipment-holds')->name('equipment-holds.')->group(function () {
+        Route::get('/', [App\Http\Controllers\EquipmentHoldController::class, 'index'])->name('index');
+        Route::get('/create', [App\Http\Controllers\EquipmentHoldController::class, 'create'])->name('create');
+        Route::post('/', [App\Http\Controllers\EquipmentHoldController::class, 'store'])->name('store');
+        Route::get('/{equipmentHold}/edit', [App\Http\Controllers\EquipmentHoldController::class, 'edit'])->name('edit');
+        Route::put('/{equipmentHold}', [App\Http\Controllers\EquipmentHoldController::class, 'update'])->name('update');
+        Route::delete('/{equipmentHold}', [App\Http\Controllers\EquipmentHoldController::class, 'destroy'])->name('destroy');
+        Route::get('/{equipmentHold}/returned', [App\Http\Controllers\EquipmentHoldController::class, 'markReturned'])->name('returned');
+    });
 
     Route::get('/movements', [MovementController::class, 'index'])->name('movements.index');
     Route::get('/movements/create-in', [MovementController::class, 'createIn'])->name('movements.create-in');
@@ -48,11 +58,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('movimentacoes/pdf', [ReportController::class, 'movimentacoesPdf'])->name('relatorios.movimentacoes.pdf');
         Route::get('movimentacoes/excel', [ReportController::class, 'movimentacoesExcel'])->name('relatorios.movimentacoes.excel');
 
-        // 3. Receitas por categoria
-        Route::get('receitas-categoria/pdf', [ReportController::class, 'receitasCategoriaPdf'])->name('relatorios.receitas-categoria.pdf');
-        Route::get('receitas-categoria/excel', [ReportController::class, 'receitasCategoriaExcel'])->name('relatorios.receitas-categoria.excel');
+        // 3. Receitas do mês
+        Route::get('receitas-mes/pdf', [ReportController::class, 'receitasMesPdf'])->name('relatorios.receitas-mes.pdf');
+        Route::get('receitas-mes/excel', [ReportController::class, 'receitasMesExcel'])->name('relatorios.receitas-mes.excel');
 
-        // 4. Consolidado mensal
+        // 4. Despesas do mês
+        Route::get('despesas-mes/pdf', [ReportController::class, 'despesasMesPdf'])->name('relatorios.despesas-mes.pdf');
+        Route::get('despesas-mes/excel', [ReportController::class, 'despesasMesExcel'])->name('relatorios.despesas-mes.excel');
+
+        // 5. Consolidado mensal
         Route::get('consolidado/pdf', [ReportController::class, 'consolidadoPdf'])->name('relatorios.consolidado.pdf');
         Route::get('consolidado/excel', [ReportController::class, 'consolidadoExcel'])->name('relatorios.consolidado.excel');
     });

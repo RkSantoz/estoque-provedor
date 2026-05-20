@@ -7,7 +7,7 @@
 /* ========== NOVAS VARIÁVEIS E ESTILOS GLOBAIS ========== */
 :root {
     --bg-base: #0B0F18;
-    --card-bg: rgba(26, 31, 46, 0.65);
+    --card-bg: rgba(26, 31, 46, 0.85);
     --card-border: rgba(45, 53, 72, 0.5);
     --glow-green: 0 0 10px rgba(16, 185, 129, 0.3);
     --glow-red: 0 0 10px rgba(239, 68, 68, 0.3);
@@ -21,10 +21,9 @@ body {
     background-attachment: fixed;
 }
 
-/* Glassmorphism - efeito vidro */
+/* Glassmorphism - efeito vidro (corrigido) */
 .glass-card {
-    background: var(--card-bg) !important;
-    backdrop-filter: blur(12px);
+    background: rgba(26, 31, 46, 0.85) !important;
     border: 1px solid var(--card-border);
     border-radius: 24px;
     transition: transform var(--transition-fast), box-shadow var(--transition-fast);
@@ -36,7 +35,7 @@ body {
     border-color: rgba(88, 166, 255, 0.6);
 }
 
-/* Card com borda gradiente animada */
+/* Card com borda gradiente animada (opcional) */
 .glass-card-glow {
     position: relative;
     background: var(--card-bg) !important;
@@ -62,6 +61,29 @@ body {
 
 .glass-card-glow:hover::before {
     opacity: 1;
+}
+
+/* Ajuste de texto dentro dos cards glass */
+.glass-card,
+.glass-card * {
+    color: #F0F6FC; /* texto principal branco */
+}
+
+.glass-card p,
+.glass-card span,
+.glass-card div {
+    color: inherit; /* garante herança */
+}
+
+/* Cores específicas para elementos que precisam de destaque */
+.glass-card .text-emerald-400,
+.glass-card [style*="color: #10B981"] {
+    color: #10B981 !important;
+}
+
+.glass-card .text-red-400,
+.glass-card [style*="color: #EF4444"] {
+    color: #EF4444 !important;
 }
 
 /* Animações */
@@ -114,7 +136,7 @@ body {
     filter: drop-shadow(0 0 4px currentColor);
 }
 
-/* Tooltips customizados (opcional) */
+/* Tooltips customizados */
 [data-tooltip] {
     position: relative;
     cursor: pointer;
@@ -140,4 +162,83 @@ body {
 
 [data-tooltip]:hover:before {
     opacity: 1;
+}
+
+/* ========== RESPONSIVIDADE AVANÇADA ========== */
+@media (max-width: 768px) {
+    /* Ajuste geral */
+    body {
+        font-size: 13px;
+    }
+
+    /* Grid dos cards financeiros */
+    .dashboard-cards {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    /* Ajuste de padding dos cards */
+    .glass-card {
+        padding: 14px !important;
+    }
+
+    /* Tamanho dos títulos e valores */
+    .glass-card p[style*="font-size: 26px"] {
+        font-size: 20px !important;
+    }
+
+    .glass-card p[style*="font-size: 22px"] {
+        font-size: 18px !important;
+    }
+
+    .glass-card p[style*="font-size: 28px"] {
+        font-size: 24px !important;
+    }
+
+    /* Gráficos */
+    #graficos-grid, .graficos-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Container dos gráficos no mobile */
+    .chart-container {
+        height: 200px !important;
+        width: 100% !important;
+    }
+
+    /* Altura dos gráficos no mobile */
+    canvas {
+        height: 200px !important;
+        width: 100% !important;
+    }
+
+    /* Grid da segunda linha (saídas, estoque, ticket) */
+    .dashboard-second-row {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    /* Ajuste do top bar (filtros) */
+    .top-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .filters-container {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    /* Botões e selects no mobile */
+    select, button {
+        font-size: 12px !important;
+        padding: 6px 8px !important;
+    }
+
+    /* Listas (Top 5 e Alertas) */
+    #listas-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
 }

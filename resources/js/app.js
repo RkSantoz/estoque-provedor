@@ -1,4 +1,5 @@
 import './bootstrap';
+import './movements';
 
 import Alpine from 'alpinejs';
 

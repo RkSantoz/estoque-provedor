@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Models\Expense;
 use App\Models\Revenue;
 use App\Models\MonthlySummary;
 use App\Exports\MovementsExport;
 use App\Exports\ProdutosBaixoExport;
 use App\Exports\ReceitasCategoriaExport;
+use App\Exports\ReceitasMesExport;
+use App\Exports\DespesasMesExport;
 use App\Exports\ConsolidadoMensalExport;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -172,6 +175,50 @@ class ReportController extends Controller
         $ano = $request->get('year', now()->year);
         $mes = $request->get('month', null);
         return Excel::download(new ReceitasCategoriaExport($ano, $mes), 'receitas_categoria.xlsx');
+    }
+
+    public function receitasMesPdf(Request $request)
+    {
+        $dataInicial = $request->get('data_inicial', now()->startOfMonth()->toDateString());
+        $dataFinal = $request->get('data_final', now()->endOfMonth()->toDateString());
+
+        $receitas = Revenue::with('user')
+            ->whereBetween('date', [$dataInicial, $dataFinal])
+            ->orderBy('date', 'desc')
+            ->get();
+
+        $pdf = Pdf::loadView('reports.receitas_mes_pdf', compact('receitas', 'dataInicial', 'dataFinal'));
+        return $pdf->download('receitas_mes.pdf');
+    }
+
+    public function receitasMesExcel(Request $request)
+    {
+        $dataInicial = $request->get('data_inicial', now()->startOfMonth()->toDateString());
+        $dataFinal = $request->get('data_final', now()->endOfMonth()->toDateString());
+
+        return Excel::download(new ReceitasMesExport($dataInicial, $dataFinal), 'receitas_mes.xlsx');
+    }
+
+    public function despesasMesPdf(Request $request)
+    {
+        $dataInicial = $request->get('data_inicial', now()->startOfMonth()->toDateString());
+        $dataFinal = $request->get('data_final', now()->endOfMonth()->toDateString());
+
+        $despesas = Expense::with('user')
+            ->whereBetween('date', [$dataInicial, $dataFinal])
+            ->orderBy('date', 'desc')
+            ->get();
+
+        $pdf = Pdf::loadView('reports.despesas_mes_pdf', compact('despesas', 'dataInicial', 'dataFinal'));
+        return $pdf->download('despesas_mes.pdf');
+    }
+
+    public function despesasMesExcel(Request $request)
+    {
+        $dataInicial = $request->get('data_inicial', now()->startOfMonth()->toDateString());
+        $dataFinal = $request->get('data_final', now()->endOfMonth()->toDateString());
+
+        return Excel::download(new DespesasMesExport($dataInicial, $dataFinal), 'despesas_mes.xlsx');
     }
 
     // ========== NOVOS RELATÓRIOS (Consolidado Mensal) ==========

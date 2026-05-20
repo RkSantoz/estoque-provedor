@@ -49,39 +49,39 @@
                         <!-- Card: Produtos Estoque Baixo -->
                         <div style="background: #0D1117; border: 1px solid #2D3548; border-radius: 10px; padding: 14px;">
                             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-                                <span style="font-size: 18px;">📦</span>
-                                <span style="font-size: 13px; font-weight: 600; color: #F0F6FC;">Produtos com Estoque Baixo</span>
-                            </div>
-                            <div style="display: flex; gap: 8px;">
-                                <a href="{{ route('relatorios.produtos-baixo.excel') }}" style="flex: 1; text-align: center; background: #238636; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📊 Excel</a>
-                                <a href="{{ route('relatorios.produtos-baixo.pdf') }}" style="flex: 1; text-align: center; background: #DA3633; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📄 PDF</a>
-                            </div>
-                        </div>
-
-                        <!-- Card: Consolidado Mensal -->
-                        <div style="background: #0D1117; border: 1px solid #2D3548; border-radius: 10px; padding: 14px;">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-                                <span style="font-size: 18px;">📈</span>
-                                <span style="font-size: 13px; font-weight: 600; color: #F0F6FC;">Consolidado Mensal ({{ date('Y') }})</span>
-                            </div>
-                            <div style="display: flex; gap: 8px;">
-                                <a href="{{ route('relatorios.consolidado.excel', ['year' => date('Y')]) }}" style="flex: 1; text-align: center; background: #238636; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📊 Excel</a>
-                                <a href="{{ route('relatorios.consolidado.pdf', ['year' => date('Y')]) }}" style="flex: 1; text-align: center; background: #DA3633; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📄 PDF</a>
-                            </div>
-                        </div>
-
-                        <!-- Card: Receitas por Categoria -->
-                        <div style="background: #0D1117; border: 1px solid #2D3548; border-radius: 10px; padding: 14px;">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-                                <span style="font-size: 18px;">💰</span>
-                                <span style="font-size: 13px; font-weight: 600; color: #F0F6FC;">Receitas por Categoria</span>
-                            </div>
-                            <div style="display: flex; gap: 8px;">
-                                <a href="{{ route('relatorios.receitas-categoria.excel', ['year' => date('Y')]) }}" style="flex: 1; text-align: center; background: #238636; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📊 Excel</a>
-                                <a href="{{ route('relatorios.receitas-categoria.pdf', ['year' => date('Y')]) }}" style="flex: 1; text-align: center; background: #DA3633; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📄 PDF</a>
-                            </div>
-                        </div>                    
+                        <span style="font-size: 18px;">📦</span>
+                        <span style="font-size: 13px; font-weight: 600; color: #F0F6FC;">Produtos com Estoque Baixo</span>
                     </div>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ route('relatorios.produtos-baixo.excel') }}" style="flex: 1; text-align: center; background: #238636; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📊 Excel</a>
+                        <a href="{{ route('relatorios.produtos-baixo.pdf') }}" style="flex: 1; text-align: center; background: #DA3633; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📄 PDF</a>
+                    </div>
+                </div>
+
+                <!-- Card: Receitas do Mês -->
+                <div style="background: #0D1117; border: 1px solid #2D3548; border-radius: 10px; padding: 14px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <span style="font-size: 18px;">💰</span>
+                        <span style="font-size: 13px; font-weight: 600; color: #F0F6FC;">Receitas do Mês</span>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ route('relatorios.receitas-mes.excel', ['data_inicial' => $dataInicial, 'data_final' => $dataFinal]) }}" style="flex: 1; text-align: center; background: #238636; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📊 Excel</a>
+                        <a href="{{ route('relatorios.receitas-mes.pdf', ['data_inicial' => $dataInicial, 'data_final' => $dataFinal]) }}" style="flex: 1; text-align: center; background: #DA3633; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📄 PDF</a>
+                    </div>
+                </div>
+
+                <!-- Card: Despesas do Mês -->
+                <div style="background: #0D1117; border: 1px solid #2D3548; border-radius: 10px; padding: 14px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <span style="font-size: 18px;">🧾</span>
+                        <span style="font-size: 13px; font-weight: 600; color: #F0F6FC;">Despesas do Mês</span>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ route('relatorios.despesas-mes.excel', ['data_inicial' => $dataInicial, 'data_final' => $dataFinal]) }}" style="flex: 1; text-align: center; background: #238636; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📊 Excel</a>
+                        <a href="{{ route('relatorios.despesas-mes.pdf', ['data_inicial' => $dataInicial, 'data_final' => $dataFinal]) }}" style="flex: 1; text-align: center; background: #DA3633; color: white; padding: 6px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 500;">📄 PDF</a>
+                    </div>
+                </div>
+            </div>
                 </div>
             </form>
         </div>
@@ -128,7 +128,11 @@
                         <td style="padding: 12px 16px; font-size: 13px; color: #8B949E;">{{ $movement->date->format('d/m/Y') }}</td>
                         <td style="padding: 12px 16px; font-size: 13px; font-weight: 500; color: #F0F6FC;">{{ $movement->product->name ?? '-' }}</td>
                         <td style="padding: 12px 16px;">
-                            <span style="padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; {{ $movement->type === 'in' ? 'background: #064E3B; color: #6EE7B7;' : 'background: #7F1D1D; color: #FCA5A5;' }}">{{ $movement->type === 'in' ? 'Entrada' : 'Saída' }}</span>
+                            @if($movement->type === 'in')
+                                <span style="padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; background: #064E3B; color: #6EE7B7;">Entrada</span>
+                            @else
+                                <span style="padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; background: #7F1D1D; color: #FCA5A5;">Saída</span>
+                            @endif
                         </td>
                         <td style="padding: 12px 16px; font-size: 13px; color: #8B949E;">{{ $movement->quantity }}</td>
                         <td style="padding: 12px 16px; font-size: 13px; color: #8B949E;">R$ {{ number_format($movement->unit_price, 2, ',', '.') }}</td>

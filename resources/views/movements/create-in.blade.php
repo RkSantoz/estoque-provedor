@@ -43,8 +43,7 @@
         <div style="margin-bottom: 16px;">
             <label style="display: block; font-size: 12px; font-weight: 600; color: #8B949E; margin-bottom: 4px;">Quantidade *</label>
             <input type="number" name="quantity" id="quantity" min="1" required
-                style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;"
-                oninput="calcularPeloUnitario()">
+                style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;">
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
@@ -52,27 +51,14 @@
                 <label style="display: block; font-size: 12px; font-weight: 600; color: #8B949E; margin-bottom: 4px;">Valor Unitário (R$)</label>
                 <input type="number" name="unit_price" id="unit_price" step="0.01" min="0"
                     style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;"
-                    placeholder="Ex: 1,50"
-                    oninput="calcularPeloUnitario()">
+                    placeholder="Ex: 1,50">
             </div>
             <div>
                 <label style="display: block; font-size: 12px; font-weight: 600; color: #8B949E; margin-bottom: 4px;">Valor Total (R$)</label>
                 <input type="number" name="total_price" id="total_price" step="0.01" min="0"
                     style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;"
-                    placeholder="Ex: 500,00"
-                    oninput="calcularPeloTotal()">
+                    placeholder="Ex: 500,00">
             </div>
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; font-size: 12px; font-weight: 600; color: #8B949E; margin-bottom: 4px;">Fornecedor (opcional)</label>
-            <select name="supplier_id"
-                style="width: 100%; padding: 10px 12px; background: #0D1117; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;">
-                <option value="">Não informar</option>
-                @foreach($suppliers as $supplier)
-                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                @endforeach
-            </select>
         </div>
 
         <div style="margin-bottom: 24px;">

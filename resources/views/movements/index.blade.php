@@ -36,6 +36,7 @@
                         <th style="padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; color: #8B949E; text-transform: uppercase;">Total</th>
                         @endif
                         <th style="padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; color: #8B949E; text-transform: uppercase;">Usuário</th>
+                        <th style="padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; color: #8B949E; text-transform: uppercase;">Detalhes</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -55,10 +56,17 @@
                         <td data-label="Total" style="padding: 12px 16px; font-size: 13px; font-weight: 500; color: #F0F6FC;">R$ {{ number_format($movement->total_price, 2, ',', '.') }}</td>
                         @endif
                         <td data-label="Usuário" style="padding: 12px 16px; font-size: 13px; color: #8B949E;">{{ $movement->user->name ?? '-' }}</td>
+                        <td data-label="Detalhes" style="padding: 12px 16px; font-size: 13px; color: #8B949E;">
+                            @if($movement->note)
+                            <span data-tooltip="{{ $movement->note }}" style="cursor: help;">ℹ️</span>
+                            @else
+                            -
+                            @endif
+                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" style="padding: 40px; text-align: center; color: #8B949E; font-size: 14px;">Nenhuma movimentação encontrada</td>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: #8B949E;">Nenhum movimento encontrado</td>
                     </tr>
                     @endforelse
                 </tbody>

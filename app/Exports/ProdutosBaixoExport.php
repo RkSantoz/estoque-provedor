@@ -19,12 +19,18 @@ class ProdutosBaixoExport implements FromCollection, WithHeadings, WithMapping, 
 
     public function headings(): array
     {
-        return ['ID', 'Nome', 'Unidade', 'Estoque Atual', 'Mínimo', 'Ideal', 'Status'];
+        return ['ID', 'Nome', 'Unidade', 'Estoque Atual', 'Mínimo', 'Ideal', 'Status', 'Quantidade Sugerida p/ Compra'];
     }
 
     public function map($produto): array
     {
         $status = $produto->current_stock == 0 ? 'CRÍTICO (ZERO)' : 'BAIXO';
+
+        $sugerido = 'N/A';
+        if (!is_null($produto->ideal_stock) && $produto->ideal_stock > $produto->current_stock) {
+            $sugerido = $produto->ideal_stock - $produto->current_stock;
+        }
+
         return [
             $produto->id,
             $produto->name,
@@ -33,6 +39,7 @@ class ProdutosBaixoExport implements FromCollection, WithHeadings, WithMapping, 
             $produto->min_stock,
             $produto->ideal_stock,
             $status,
+            $sugerido,
         ];
     }
 

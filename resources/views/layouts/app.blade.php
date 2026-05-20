@@ -104,13 +104,6 @@
                 </a>
 
                 @if(auth()->user()->role === 'admin')
-                <a href="{{ route('suggestions.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: {{ request()->routeIs('suggestions.*') ? 'white' : '#9ca3af' }}; background-color: {{ request()->routeIs('suggestions.*') ? '#1f2937' : 'transparent' }}; margin-bottom: 2px; font-size: 14px; transition: all 0.2s;">
-                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                        <line x1="3" y1="6" x2="21" y2="6" />
-                    </svg>
-                    Sugestões
-                </a>
                 <a href="{{ route('reports.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: {{ request()->routeIs('reports.*') ? 'white' : '#9ca3af' }}; background-color: {{ request()->routeIs('reports.*') ? '#1f2937' : 'transparent' }}; margin-bottom: 2px; font-size: 14px; transition: all 0.2s;">
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="20" x2="18" y2="10" />
@@ -125,6 +118,14 @@
                         <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                     </svg>
                     Receitas
+                </a>
+                <a href="{{ route('expenses.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: {{ request()->routeIs('expenses.*') ? 'white' : '#9ca3af' }}; background-color: {{ request()->routeIs('expenses.*') ? '#1f2937' : 'transparent' }}; margin-bottom: 2px; font-size: 14px; transition: all 0.2s;">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23" />
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        <line x1="6" y1="11" x2="18" y2="11" />
+                    </svg>
+                    Despesas
                 </a>
                 <a href="{{ route('users.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: {{ request()->routeIs('users.*') ? 'white' : '#9ca3af' }}; background-color: {{ request()->routeIs('users.*') ? '#1f2937' : 'transparent' }}; margin-bottom: 2px; font-size: 14px; transition: all 0.2s;">
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -146,6 +147,14 @@
                         <line x1="12" y1="15" x2="12" y2="3" />
                     </svg>
                     Backup
+                </a>
+                <a href="{{ route('equipment-holds.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: {{ request()->routeIs('equipment-holds.*') ? 'white' : '#9ca3af' }}; background-color: {{ request()->routeIs('equipment-holds.*') ? '#1f2937' : 'transparent' }}; margin-bottom: 2px; font-size: 14px; transition: all 0.2s;">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="16" rx="2" ry="2" />
+                        <line x1="8" y1="21" x2="16" y2="21" />
+                        <line x1="12" y1="17" x2="12" y2="21" />
+                    </svg>
+                    Equipamentos
                 </a>
                 @endif
             </nav>
@@ -190,7 +199,11 @@
 
         <main style="flex: 1; overflow: auto; margin-left: 240px; background: #0D1117;">
             @if(session('success'))
-            <div id="toast" style="background-color: #10b981; color: white; padding: 12px 20px; font-size: 14px; animation: fadeIn 0.3s ease;">✓ {{ session('success') }}</div>
+            <div id="toast-success" style="background-color: #10b981; color: white; padding: 12px 20px; font-size: 14px; animation: fadeIn 0.3s ease;">✓ {{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+            <div id="toast-error" style="background-color: #ef4444; color: white; padding: 12px 20px; font-size: 14px; animation: fadeIn 0.3s ease;">⚠️ {{ session('error') }}</div>
+            @endif
             <style>
                 @keyframes fadeIn {
                     from {
@@ -214,16 +227,19 @@
             </style>
             <script>
                 setTimeout(function() {
-                    var toast = document.getElementById('toast');
-                    if (toast) {
-                        toast.style.animation = 'fadeOut 0.5s ease forwards';
-                    }
+                    var toastSuccess = document.getElementById('toast-success');
+                    var toastError = document.getElementById('toast-error');
+                    [toastSuccess, toastError].forEach(function(toast) {
+                        if (toast) {
+                            toast.style.animation = 'fadeOut 0.5s ease forwards';
+                        }
+                    });
                     setTimeout(function() {
-                        if (toast) toast.remove();
+                        if (toastSuccess) toastSuccess.remove();
+                        if (toastError) toastError.remove();
                     }, 500);
                 }, 5000);
             </script>
-            @endif
 
 
             @yield('content')

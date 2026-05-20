@@ -25,12 +25,12 @@
     <div style="padding: 20px 24px;">
 
         <!-- BUSCA -->
-        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
-            <div style="position: relative; flex: 1; max-width: 360px;">
-                <input type="text" placeholder="Buscar por nome do produto..."
-                    style="width: 100%; padding: 10px 12px 10px 36px; background: #1A1F2E; border: 1px solid #2D3548; border-radius: 8px; font-size: 13px; color: #F0F6FC; outline: none; box-sizing: border-box;">
+        <form method="GET" action="{{ route('products.index') }}" style="margin-bottom: 16px;">
+            <div style="display: flex; gap: 8px;">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por nome..." style="width: 250px; padding: 8px 12px; background:#0D1117; border:1px solid #2D3548; border-radius:8px; color:#F0F6FC; font-size: 13px;">
+                <button type="submit" style="background:#58A6FF; padding:8px 16px; border-radius:8px; color: white; border: none; cursor: pointer; font-size: 13px;">Buscar</button>
             </div>
-        </div>
+        </form>
 
         <!-- TABELA -->
         <div class="table-responsive" style="background: #1A1F2E; border-radius: 10px; border: 1px solid #2D3548; overflow: hidden;">

@@ -43,9 +43,22 @@ class MovementController extends Controller
             'type' => 'required|in:in,out',
             'subtype' => 'required|in:purchase,installation,repair,loss',
             'quantity' => 'required|integer|min:1',
-            'unit_price' => 'nullable|numeric|min:0',
             'date' => 'required|date',
+            'unit_price' => 'required_without:total_price|nullable|numeric|min:0',
+            'total_price' => 'required_without:unit_price|nullable|numeric|min:0',
         ]);
+
+        // Calcular unit_price se total_price foi informado
+        if ($request->filled('total_price') && !$request->filled('unit_price') && $request->quantity > 0) {
+            $unitPrice = $request->total_price / $request->quantity;
+            $request->merge(['unit_price' => $unitPrice]);
+        }
+
+        // Calcular total_price se unit_price foi informado
+        if ($request->filled('unit_price') && !$request->filled('total_price') && $request->quantity > 0) {
+            $totalPrice = $request->unit_price * $request->quantity;
+            $request->merge(['total_price' => $totalPrice]);
+        }
 
         $product = Product::where('id', $request->product_id)->lockForUpdate()->firstOrFail();
 
@@ -59,12 +72,12 @@ class MovementController extends Controller
         }
 
         DB::transaction(function () use ($request, $product) {
-            // Para saídas, usar o custo médio do produto como valor unitário
-            if ($request->type === 'out' && !$request->unit_price) {
+            // Para saídas, usar o custo médio do produto como valor unitário se não informado
+            if ($request->type === 'out' && !$request->filled('unit_price')) {
                 $request->merge(['unit_price' => $product->cost_average]);
             }
             $unitPrice = $request->unit_price ?? 0;
-            $totalPrice = $request->quantity * $unitPrice;
+            $totalPrice = $request->total_price ?? ($request->quantity * $unitPrice);
 
             // Criar a movimentação
             $movement = StockMovement::create([
